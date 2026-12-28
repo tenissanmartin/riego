@@ -48,15 +48,15 @@ svg text{font-family:Barlow,system-ui,sans-serif;fill:var(--ink)}
 <main id="stage"><svg id="svg" role="img" aria-label="Plano del sistema de riego, desde la entrada de agua hasta el rotor"></svg><div id="tip"></div><div id="zoom"><button id="zi" aria-label="Acercar">+</button><button id="zo" aria-label="Alejar">−</button></div></main>
 <style>
 #panel{border-left:1px solid var(--line);overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column}
-#tour{position:sticky;top:0;background:var(--bg);display:flex;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);z-index:1}
-#tour button{height:44px;border-radius:8px;border:1px solid var(--line);padding:0 14px;font-weight:600}#tour #nx{flex:1;background:var(--sel);color:light-dark(#fff,#0c1420);border:0}
+#tour{position:sticky;top:0;background:var(--bg);display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);z-index:1}
+#tour button{white-space:nowrap;height:44px;border-radius:8px;border:1px solid var(--line);padding:0 14px;font-weight:600}#tour #nx{flex:1;background:var(--sel);color:light-dark(#fff,#0c1420);border:0}
 #out{padding:4px 16px 24px}h2{font-size:23px;line-height:1.15;margin:12px 0 8px}h3{font-size:17px;margin:20px 0 4px}#out p{margin:0 0 12px}
 dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0 0 14px;padding:12px 0;border-block:1px solid var(--line)}dt{color:var(--mut)}dd{margin:0;font-weight:600;text-align:right}
 #out a{color:var(--sel);font-weight:600}.warn{color:var(--bad);font-weight:600}
 .it{display:flex;gap:10px;width:100%;text-align:left;padding:10px 0;min-height:44px;border-bottom:1px solid var(--line);line-height:1.25}.it b{color:var(--sel);width:24px;flex:none}.it span{flex:1}.it i{font-style:normal;color:var(--mut);white-space:nowrap}.it.m b,.it.m i{color:var(--bad)}.rvb{color:var(--sel);font-weight:600;height:44px;padding:0}
 @media(max-width:860px){#panel{border-left:0;border-top:1px solid var(--line)}}
 </style>
-<aside id="panel"><div id="tour"><button id="pv" aria-label="Pieza anterior">←</button><button id="nx">Seguir el agua →</button><button id="ls">Lista</button><button id="rev">Revisión</button></div><div id="out" aria-live="polite"></div></aside>
+<aside id="panel"><div id="tour"><button id="pv" aria-label="Pieza anterior">←</button><button id="nx">Seguir →</button><button id="ls">Lista</button><button id="rev">Revisión</button></div><div id="out" aria-live="polite"></div></aside>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -274,7 +274,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ids=()=>Object.keys(D).filter(i=>D[i].e!='X'&&D[i].e!='N'),malo=d=>d.e!='X'&&(d.e=='N'||!d.p);
 let f1=false;const nf=new Intl.NumberFormat('es-AR',{maximumFractionDigits:0});
 const can=d=>{const q=f1?d.q1:d.q8;return nf.format(q)+' '+(d.u=='u'?(q==1?'unidad':'unidades'):d.u)};
-const list=()=>{cur=null;vr=false;paint();$('nx').textContent='Seguir el agua →';let z='',h='<p style="margin-top:12px">Tocá una pieza en el plano o en la lista. Con dos dedos o la rueda se acerca.</p>';
+const list=()=>{cur=null;vr=false;paint();$('nx').textContent='Seguir →';let z='',h='<p style="margin-top:12px">Tocá una pieza en el plano o en la lista. Con dos dedos o la rueda se acerca.</p>';
  const T=ids().map(i=>D[i]).reduce((s,d)=>s+(f1?d.q1:d.q8)*d.p/(1+d.iva),0),m=ids().filter(i=>malo(D[i])),nd=ids().filter(i=>D[i].nuevo);
  h+=`<p><b style="font-size:23px">$${nf.format(T)} + IVA</b><br>Materiales, ${f1?'fase 1 (canchas 7 y 8)':'8 canchas'}</p>`;
  if(m.length)h+=`<h3 class="warn">Falta cotizar o revisar: ${m.length}</h3>`+m.map(i=>row(D[i])).join('');
@@ -283,7 +283,7 @@ const list=()=>{cur=null;vr=false;paint();$('nx').textContent='Seguir el agua �
  $('out').innerHTML=h;$('panel').scrollTop=0};
 const rcard=r=>`<div class="rvc"><p><b class="rvt">${esc(r[1])}, prioridad ${esc(String(r[2]).toLowerCase())}</b></p><p><b>${esc(r[3])}</b></p><p>${esc(r[4])}</p><p><b>Qué hacer:</b> ${esc(r[5])}</p>${r[6]?`<p>Ahorro: $${nf.format(r[6])} sin IVA</p>`:''}${r[7]?`<p>Costo: ${typeof r[7]=='number'?'$'+nf.format(r[7])+' sin IVA':esc(r[7]).toLowerCase()}</p>`:''}`;
 let RV=[];
-let vr=false;const revi=()=>{cur=null;vr=true;paint();$('nx').textContent='Seguir el agua →';const s=k=>RV.reduce((t,r)=>t+(+r[k]||0),0);let h=`<h2>Revisión del proyecto</h2><p>${RV.length} puntos pendientes. En el plano llevan un ▲. Ahorro posible: <b>$${nf.format(s(6))}</b> sin IVA. Agregados con precio: <b>$${nf.format(s(7))}</b> sin IVA.</p>`;
+let vr=false;const revi=()=>{cur=null;vr=true;paint();$('nx').textContent='Seguir →';const s=k=>RV.reduce((t,r)=>t+(+r[k]||0),0);let h=`<h2>Revisión del proyecto</h2><p>${RV.length} puntos pendientes. En el plano llevan un ▲. Ahorro posible: <b>$${nf.format(s(6))}</b> sin IVA. Agregados con precio: <b>$${nf.format(s(7))}</b> sin IVA.</p>`;
  for(const k of ['Alta','Media','Baja']){const q=RV.filter(r=>r[2]==k);if(q.length)h+=`<h3>Prioridad ${k.toLowerCase()}</h3>`+q.map(r=>rcard(r)+(D[r[9]]?`<p><button class="rvb" data-g="${r[9]}">Ver en el plano</button></p>`:'')+'</div>').join('')}
  $('out').innerHTML=h;$('panel').scrollTop=0};
 const revisar=R=>{RV=R.filter(r=>r[0]!=null&&r[3]&&r[8]=='Pendiente');svg.querySelectorAll('.rv').forEach(n=>n.remove());
@@ -293,7 +293,7 @@ const paint=()=>{svg.querySelectorAll('.on').forEach(n=>n.classList.remove('on')
 const HOME={can:[800,1070,1200,740],abr:[180,2280,420,200],bol:[300,300,500,420],mac:[300,230,460,300],cj2:[990,1880,490,400],uni:[990,2150,490,330],cab:[330,60,1130,760],kit:[240,520,480,300],esp:[960,420,360,280],caf:[940,300,960,300],c24:[1040,60,920,560],cod:[380,200,700,320],sop:[1040,330,500,260],ter:[180,2230,500,250],rot:[0,1840,960,640],pur:[1510,1980,490,400],ent:[0,420,480,400],tee0:[0,520,420,320]};
 const box2=i=>{if(HOME[i])return HOME[i];const n=[...svg.querySelectorAll(`g[data-i="${i}"]`)].find(n=>n.getClientRects().length);if(!n)return Z[0][1];const m=n.transform.baseVal.numberOfItems?n.transform.baseVal.getItem(0).matrix:{e:0,f:0},b=n.getBBox(),w=Math.max(480,b.width*2.6),h=Math.max(320,b.height*2.6);return[m.e+b.x+b.width/2-w/2,m.f+b.y+b.height/2-h/2,w,h]};
 function pick(i,mover){const d=D[i];if(i=='tap'&&!f1)fase(true);cur=i;vr=false;paint();if(mover){mark(-1);go(box2(i))}
- const net=d.p/(1+d.iva);$('nx').textContent=!d.nuevo&&d.n<I.length?'Siguiente →':'Volver al inicio';
+ const net=d.p/(1+d.iva);$('nx').textContent=!d.nuevo&&d.n<I.length?'Siguiente →':'Inicio';
  $('out').innerHTML=`<h2>${d.n}. ${esc(d.nm)}</h2>`+(d.nuevo?'<p class="warn">Está en la planilla, pero todavía no tiene dibujo.</p>':d.e=='N'?'<p class="warn">Ya no está en la planilla.</p>':d.e=='X'?'<p>Ya existe. No se compra.</p>':'')+['q','c','nota'].map(k=>d[k]?`<p>${esc(d[k])}</p>`:'').join('')+(d.e=='X'?'':`<dl><dt>8 canchas</dt><dd>${esc(can({...d,q1:d.q8}))}</dd><dt>Fase 1 (7 y 8)</dt><dd>${esc(can({...d,q8:d.q1}))}</dd><dt>Precio por ${d.u=='u'?'unidad':esc(d.u)}</dt><dd>${d.p?'$'+nf.format(net)+' + IVA':'A cotizar'}</dd><dt>Dato</dt><dd>${esc(d.e)}</dd>${d.pv?`<dt>Proveedor</dt><dd>${esc(d.pv)}</dd>`:''}</dl>`)+(d.l?`<p><a href="${esc(d.l)}" target="_blank" rel="noopener">Ver dónde comprarlo</a></p>`:'')+RV.filter(r=>r[9]==i).map(r=>rcard(r)+'</div>').join('');$('panel').scrollTop=0}
 $('out').onclick=e=>{const b=e.target.closest('[data-g]');if(b)pick(b.dataset.g,true)};
 $('nx').onclick=()=>pick(I[cur?D[cur].n%I.length:0][0],true);$('pv').onclick=()=>pick(I[cur?(D[cur].n-2+I.length)%I.length:I.length-1][0],true);$('ls').onclick=list;$('rev').onclick=revi;
