@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tablero del riego</title>
+<meta name="description" content="Tablero eléctrico del riego: esquema, armado y lista de compra.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14171a);--ink:light-dark(#16191c,#f1efe9);--mut:light-dark(#5a6066,#a9afb4);--line:light-dark(#d6d6d2,#363b40);--room:light-dark(#efefec,#1e2226);--grass:light-dark(#dbe7cc,#202c1c);--clay:light-dark(#cf6b3f,#a04c28);--sel:light-dark(#0a5cff,#6ea3ff);--pe:light-dark(#22272b,#d5d9dc);--fus:#1f9d6b;--brz:#c99a35;--pow:#e07800;--rev:light-dark(#a84300,#ffa04d);--sig:light-dark(#8a3ffc,#b58cff);--bad:light-dark(#c4122f,#ff6f82);--old:light-dark(#9aa0a5,#6b7278);--met:light-dark(#c3c8cc,#7d858c);--wat:#2f8fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 360px;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--sel);outline-offset:-3px}
+header{grid-column:1/-1;border-bottom:1px solid var(--line);padding:10px 16px 0}
+h1{font-size:26px;line-height:1.1;margin:0;font-weight:700}
+.top{display:flex;gap:8px 20px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.lk{color:var(--sel);font-weight:600;height:44px;display:flex;align-items:center}.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{padding:0 14px;height:44px;font-weight:600}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#est{margin:2px 0 0;font-size:14px;color:var(--mut)}#est a{color:var(--sel);font-weight:600}
+nav{display:flex;overflow-x:auto;margin:6px -16px 0;padding:0 8px}
+nav button{flex:none;height:44px;padding:0 10px;font-weight:600;color:var(--mut);border-bottom:3px solid transparent}
+nav [aria-pressed=true]{color:var(--ink);border-color:var(--sel)}
+@media(max-width:860px){body{grid-template:auto minmax(0,1fr) 40%/minmax(0,1fr)}h1{font-size:22px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><div class="top"><div><h1>Tablero eléctrico</h1><p id="est">Leyendo la planilla…</p></div><a class="lk" href="./">Volver al plano</a></div><nav id="nav"></nav></header>
+<style>
+#stage{position:relative;overflow:hidden;touch-action:none;background:var(--bg)}
+#svg{width:100%;height:100%;display:block;cursor:grab;user-select:none;-webkit-user-select:none}
+#zoom{position:absolute;right:12px;bottom:12px;display:grid;gap:6px}
+#zoom button{width:44px;height:44px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:22px;font-weight:600}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:6px;font-size:14px;font-weight:600;max-width:250px;display:none;z-index:2}
+svg text{font-family:Barlow,system-ui,sans-serif;fill:var(--ink)}
+.lb{font-size:17px;font-weight:500;paint-order:stroke;stroke:var(--halo,var(--room));stroke-width:5px;stroke-linejoin:round}.lb .n{font-weight:700;fill:var(--sel)}.lb.bad,.lb.bad .n{fill:var(--bad)}.lb.old{fill:var(--mut)}
+.zt{font-size:40px;font-weight:700}.zs{font-size:20px;fill:var(--mut)}
+[data-i]{cursor:pointer}
+.h{fill:transparent;stroke:none}.hp{fill:none;stroke:transparent;stroke-width:22}
+.on .h{fill:var(--sel);fill-opacity:.22;stroke:var(--sel);stroke-width:3.5}.on.p .v{stroke:var(--sel)}
+.hv .h{stroke:var(--sel);stroke-width:2.5}.hv.p .v{stroke:var(--sel)}
+.on .lb,.lb.on{text-decoration:underline}
+.miss .h{stroke:var(--bad);stroke-width:2.5;stroke-dasharray:6 4}
+.v{fill:none;stroke-linejoin:round}
+.flow{fill:none;stroke:#7cc0ff;stroke-width:3.5;stroke-dasharray:10 16;animation:fl 1s linear infinite;pointer-events:none}@keyframes fl{to{stroke-dashoffset:-26}}
+.pw{stroke:var(--pow);stroke-width:4}.rv{fill:var(--rev);font-weight:700}#rev,.rvt{color:var(--rev)}.rvc{border-left:3px solid var(--rev);padding-left:12px;margin:0 0 14px}#out .rvc p{margin:0 0 4px}
+.sg{stroke:var(--sig);stroke-width:3;stroke-dasharray:9 5}
+.so{display:none}.fase1 .so{display:inline}.fase1 .f2{display:none}.fase1 .dim{opacity:.22}
+.b{stroke:var(--ink);stroke-width:2}
+</style>
+<main id="stage"><svg id="svg" role="img" aria-label="Esquema eléctrico y armado del tablero"></svg><div id="tip"></div><div id="zoom"><button id="zi" aria-label="Acercar">+</button><button id="zo" aria-label="Alejar">−</button></div></main>
+<style>
+#panel{border-left:1px solid var(--line);overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column}
+#tour{position:sticky;top:0;background:var(--bg);display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);z-index:1}
+#tour button{white-space:nowrap;height:44px;border-radius:8px;border:1px solid var(--line);padding:0 14px;font-weight:600}#tour #nx{flex:1;background:var(--sel);color:light-dark(#fff,#0c1420);border:0}
+#out{padding:4px 16px 24px}h2{font-size:23px;line-height:1.15;margin:12px 0 8px}h3{font-size:17px;margin:20px 0 4px}#out p{margin:0 0 12px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0 0 14px;padding:12px 0;border-block:1px solid var(--line)}dt{color:var(--mut)}dd{margin:0;font-weight:600;text-align:right}
+#out a{color:var(--sel);font-weight:600}.warn{color:var(--bad);font-weight:600}
+.it{display:flex;gap:10px;width:100%;text-align:left;padding:10px 0;min-height:44px;border-bottom:1px solid var(--line);line-height:1.25}.it b{color:var(--sel);width:44px;flex:none}.it span{flex:1}.it i{font-style:normal;color:var(--mut);white-space:nowrap}.it.m b,.it.m i{color:var(--bad)}.rvb{color:var(--sel);font-weight:600;height:44px;padding:0}
+@media(max-width:860px){#panel{border-left:0;border-top:1px solid var(--line)}}
+</style>
+<aside id="panel"><div id="tour"><button id="pv" aria-label="Pieza anterior">←</button><button id="nx">Recorrer →</button><button id="ls">Lista</button><button id="rev" hidden>Revisión</button><button id="aj">Ajustes</button></div><div id="out" aria-live="polite"></div></aside>
+<script>
+{
+const $=i=>document.getElementById(i);
+// id, zona, nombre, cant 8, cant fase 1, unidad, precio c/IVA, IVA, estado (C/E/F/X), enlace, qué hace, cómo va
+const M='https://listado.mercadolibre.com.ar/',T='https://www.tecflow.com.ar/productos/';
+const I=[["q1","Potencia","Térmica general 4×32 A, curva C",1,1,"u",68612,0.21,"C","https://ubid.com.ar/p/27715-termica-tetrapolar-4x32a-schneider-easy9-curva-c-45-ka","Corta todo el tablero y protege la línea que llega.","Entran L1, L2, L3 y N de la acometida. Debe poder trabarse con candado para hacer mantenimiento.","Q1"],["spd","Potencia","Protector de sobretensión 3P+N, tipo 2, 40 kA",1,1,"u",220000,0.21,"E","","Desvía a tierra los picos de tensión de las tormentas. Cuida el variador y el programador.","Después de Q1, con cables de menos de 50 cm hasta la tierra.","F1"],["id1","Potencia","Diferencial 4×40 A, 300 mA, tipo B",1,1,"u",1309025.49,0.21,"C","https://www.electricidadmava.com.ar/productos/disyuntor-4x40a-tipo-b-inmunizado-300ma-schneider-a9z65440/","Corta si hay una fuga a tierra en la bomba o el variador.","El manual del variador pide tipo B: uno común puede no detectar la fuga de un variador trifásico. El N entra, pero no sale hacia el variador.","ID1"],["q2","Potencia","Térmica del variador 3×25 A, curva C",1,1,"u",37425,0.21,"C","https://www.mercadolibre.com.ar/llave-termica-tripolar-3x25a-schneider-easy9-45ka/up/MLAU195766121","Protege los cables y la entrada del variador, que toma hasta 14,6 A.","Entre el diferencial y el contactor.","Q2"],["km1","Potencia","Contactor 18 A, bobina 220 V",1,1,"u",31223.14,0.21,"C","https://der.ar/shop/sk118a10m-contactor-tripolar-18a-bobina-220v-1na-295207","Le saca la tensión al variador cuando se aprieta el golpe de puño.","No se usa para arrancar y parar la bomba: de eso se encarga el variador.","KM1"],["var","Potencia","Variador K-Drive KD100, 5,5 kW",1,1,"u",0,0.21,"X","","Regula la bomba para mantener la presión fija. Cuida el motor de las sobrecargas.","Ya está en la lista de materiales. Va adentro del gabinete, con 10 cm libres arriba y abajo.","VF1"],["id2","Potencia","Diferencial 2×25 A, 30 mA",1,1,"u",33436,0.21,"C","https://paternalsrl.com.ar/producto/disyuntor-diferencial-2x25a-30ma-sica/","Protege a las personas en los circuitos de 220 V.","Toma L1 y N antes de ID1. Los dos diferenciales van en paralelo.","ID2"],["q3","Potencia","Térmica 2×6 A: programador y termostato",1,1,"u",6531,0.21,"C","","Alimenta el programador y el termostato.","Sale de ID2.","Q3"],["q4","Potencia","Térmica 2×6 A: mando, luces y ventilador",1,1,"u",6531,0.21,"C","","Alimenta el contactor, las luces y el ventilador.","Sale de ID2.","Q4"],["s0","Mando","Golpe de puño con traba",1,1,"u",10823.24,0.21,"C","https://www.electricidadmava.com.ar/productos/parada-emergencia-golpe-puno-desbloqueo-giratorio-baw-22mm/","Parada de emergencia: suelta el contactor y la bomba queda sin tensión.","En serie con la bobina de KM1. Va en la puerta. Se destraba girando y la bomba no arranca sola: hay que pasar la selectora por 0.","S0"],["s1","Mando","Selectora Manual – 0 – Automático",1,1,"u",19511,0.21,"C","https://www.mercadolibre.com.ar/llave-selectora-chint-3-posiciones-maneta-corta-2na-color-negro-modelo-np2-bd33/p/MLA39374124","En Automático manda el programador. En Manual, la bomba arranca al girarla. En 0 no arranca.","Antes de pasar a Manual, abrir una electroválvula desde el programador.","S1"],["s2","Mando","Pulsador de rearme",1,1,"u",8000,0.21,"E","","Borra la falla después de resolverla.","Entrada DI2 del variador. Hasta que alguien lo aprieta, la bomba no arranca. Después, pasar la selectora por 0.","S2"],["h1","Mando","Luces de 22 mm, 220 V: blanca y roja",2,2,"u",6834.85,0.21,"C","","Blanca: hay tensión. Roja: el variador está en falla.","La roja la enciende el relé del variador, contacto TA–TC.","H1 H2"],["k1","Mando","Relé 24 V alterna, con zócalo",1,1,"u",47408,0.21,"C","https://electrocity.com.ar/productos/rele-2-invry2su-24vca-ind15a-res3a-zocalo-sy2s05u-priel-din/","El programador lo activa cuando toca regar, y él le da la orden de marcha al variador.","Bobina a las salidas P/MV y C del programador, que dan hasta 0,28 A. Contacto entre la selectora y DI1.","K1"],["gab","Gabinete","Gabinete estanco 600×600×225, IP65, con bandeja",1,1,"u",250384.38,0.21,"C","https://www.mastrangeloneored.com.ar/products/gabinete-estanco-600x600x225mm-ip65-beige","Aloja todo el tablero.","En la pared, a la altura de los ojos y lejos de la bomba, por las salpicaduras.",""],["ven","Gabinete","Ventilador 120 mm y 2 rejillas con filtro",1,1,"kit",140983,0.21,"C","https://www.mastrangeloneored.com.ar/products/kit-de-ventilacion-de-salida-120mm-beige-p-tablero","Saca el calor del variador, que en verano se pasaría de temperatura.","Entra aire abajo a un lado y sale arriba del otro. Limpiar los filtros.","E1"],["bor","Gabinete","Borneras de 4 mm² para riel",30,30,"u",1254,0.21,"C","https://www.pelba.com.ar/bornera-de-paso-4mm-bpn-gris-zoloda-riel-dinpv00022371/p","Acá se conecta todo lo que llega de afuera.","Numeradas. Separar las de 380/220 V de las de señal.","X1"],["varios","Gabinete","Riel, cablecanal, cable interno, punteras y rótulos",1,1,"kit",90000,0.21,"E","","Ordena y conecta el interior.","Potencia en 4 mm², mando en 1 mm². Un rótulo por aparato.",""],["cm","Cables y tierra","Cable blindado 4×2,5 mm² para el motor",6,6,"m",12159.67,0.21,"C","https://www.ingenieriaboggio.com.ar/shop/128388-cable-blindado-tpr-4x-2-5mm2-c-pantalla-aluminio-malla-de-cobre-exterior-188351","Lleva la potencia del variador a la bomba sin meter ruido en los sensores.","La malla va a tierra en las dos puntas.","W1"],["cs","Cables y tierra","Cable blindado 2×1 mm² para el sensor de presión",10,10,"m",4000,0.21,"E","","Lleva la señal de presión al variador.","La malla va a tierra solo del lado del tablero. Separado del cable del motor.","W2"],["pe","Cables y tierra","Cable de tierra 10 mm²",15,15,"m",6159,0.21,"C","https://www.sodimac.com.ar/sodimac-ar/category/cat20968/cables-electricos/","Une la jabalina, el gabinete, el variador y la bomba.","El manual del variador pide 10 mm² de cobre como mínimo.","PE"],["jab","Cables y tierra","Jabalina con tomacable y caja de inspección",1,1,"u",40972.2,0.21,"C","https://admadistribuidora.com/productos/986-jabalina-normalizada-1-2-tomacable-caja-inspeccion/","Es la puesta a tierra.","El electricista mide la resistencia y la une a la tierra del club si corresponde.",""],["lin","Cables y tierra","Línea trifásica 3×380 V + N + tierra",1,1,"",0,0.21,"X","","Es la que llega al tablero. Se supone que trae neutro, porque hace falta 220 V.","Sin neutro, hay que sumar un transformador de 380 a 220 V.",""],["mot","Cables y tierra","Motor de la bomba, 5,5 HP",1,1,"",0,0.21,"X","","Toma 9,6 A a 380 V.","Ya está en la lista de materiales. Al probarlo, mirar el sentido de giro.","M1"],["pro","Mando","Programador Hunter Pro-HC",1,1,"",0,0.21,"X","","Decide cuándo se riega.","Va al lado del tablero, no adentro. Ya está en la lista de materiales.","A1"],["ter","Mando","Termostato con sonda",1,1,"",0,0.21,"X","","Corta el riego si hay riesgo de helada.","Se alimenta por 1 y 2. La sonda va en 3 y 4. El contacto de frío, 7 y 8, va en serie con el sensor de lluvia. Confirmar los números en la etiqueta.","A2"],["llu","Mando","Sensor de lluvia",1,1,"",0,0.21,"X","","Corta el riego si llueve.","A la entrada SEN1 del programador, en serie con el termostato.","B1"],["vto","Mando","Sensor de viento",1,1,"",0,0.21,"X","","Corta el riego si hay mucho viento.","A la entrada SEN2. Si no se compra, queda libre.","B2"],["ev","Mando","Electroválvulas",8,8,"",0,0.21,"X","","Una por cancha.","Un cable por válvula a los bornes 1 a 8 y un común a C. No pasan por el tablero.","Y1–Y8"],["pmin","Mando","Presostato de mínima",1,1,"",0,0.21,"X","","Para la bomba si falta agua en la entrada.","Usar el contacto que está cerrado cuando hay presión.","B3"],["pmax","Mando","Presostato de máxima, 5,5 bar",1,1,"",0,0.21,"X","","Para la bomba si la presión se pasa.","Usar el contacto que se abre al llegar a 5,5 bar.","B4"],["sen","Mando","Sensor de presión 4–20 mA",1,1,"",0,0.21,"X","","Le dice la presión al variador.","2 hilos: más a +24V, menos a AI1.","B5"]];
+const D=Object.fromEntries(I.map((a,n)=>[a[0],{n:n+1,id:a[0],z:a[1],nm:a[2],q8:a[3],q1:a[4],u:a[5],p:a[6],iva:a[7],e:a[8],l:a[9],q:a[10],c:a[11],tag:a[12]}]));
+const cls=i=>'';
+// símbolos: grupo con zona sensible
+const g=(i,x,y,w,h,s,r=0,k='')=>`<g data-i="${i}" class="s${cls(i)} ${k}" transform="translate(${x} ${y})${r?` rotate(${r})`:''}">${s}<rect class="h" x="${-w/2-4}" y="${-h/2-4}" width="${w+8}" height="${h+8}" rx="6"/></g>`;
+const pipe=(i,d,c,w,k='')=>`<g data-i="${i}" class="p ${k}"><path class="v" d="${d}" stroke="${c}" stroke-width="${w}"/><path class="hp" d="${d}"/></g>`;
+const wire=(i,d,c)=>`<g data-i="${i}" class="p"><path class="v ${c}" d="${d}"/><path class="hp" style="stroke-width:14" d="${d}"/></g>`;
+const lb=(i,x,y,t,a='start',halo='')=>`<text data-i="${i}" class="lb${D[i].e=='X'?' old':''}" x="${x}" y="${y}" text-anchor="${a}"${halo?` style="--halo:var(--${halo})"`:''}><tspan class="n">${D[i].tag}</tspan> ${t}</text>`;
+const fl=d=>`<path class="flow" d="${d}"/>`;
+const R=(x,y,w,h,f,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--${f})" ${o}/>`;
+const ball='<path class="b" fill="var(--brz)" d="M-20-13L20 13V-13L-20 13Z"/><path d="M0 0V-20H22" fill="none" stroke="var(--bad)" stroke-width="6"/>';
+const nut=R(-11,-17,22,34,'brz','class="b" rx="3"')+'<path class="b" d="M-4-17V17M4-17V17"/>';
+const chk=R(-22,-15,44,30,'brz','class="b" rx="4"')+'<path d="M-12 0H8M1-7L9 0L1 7" fill="none" stroke="#16191c" stroke-width="3"/>';
+const mac=R(-16,-14,18,28,'fus','class="b"')+R(2,-11,15,22,'brz','class="b"')+'<path class="b" d="M7-11V11M12-11V11"/>';
+const elb=c=>`<path d="M-14 0H0V14" fill="none" stroke="var(--ink)" stroke-width="27"/><path d="M-14 0H0V14" fill="none" stroke="var(--${c})" stroke-width="22"/>`;
+const teeS=(c,l=20)=>`<path d="M${-l} 0H${l}M0 0V${l}" stroke="var(--ink)" stroke-width="27"/><path d="M${-l+2} 0H${l-2}M0 0V${l-2}" stroke="var(--${c})" stroke-width="22"/>`;
+const clamp='<rect x="-4" y="-14" width="8" height="28" fill="var(--met)" class="b" rx="2"/><circle cx="0" cy="-17" r="4" fill="var(--met)" class="b"/>';
+const barb=R(-20,-9,24,18,'pe')+'<path d="M-14-11V11M-7-11V11M0-11V11" stroke="var(--met)" stroke-width="2.5"/>'+R(4,-13,16,26,'pe','stroke="var(--met)" stroke-width="2"');
+const box=(w,h,s)=>R(-w/2,-h/2,w,h,'bg','class="b" rx="5"')+s;
+let s='';{
+const K={L1:'light-dark(#8a4b20,#c98a5a)',L2:'light-dark(#16191c,#f1efe9)',L3:'#e0242f',N:'#3aa5e8',PE:'#2f9e44',S:'var(--sig)',C:'var(--pow)'};
+const w=(d,c,k=3.5)=>`<path d="${d}" fill="none" stroke="${K[c]}" stroke-width="${k}" stroke-linejoin="round" pointer-events="none"/>`;
+const dot=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="5.5" fill="${K[c]}"/>`;
+const tx=(x,y,t,a='middle',z=16,o='')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${z}" ${o} pointer-events="none">${t}</text>`;
+const bold='font-weight="700"';
+const ttl=(x,y,t,u)=>`<text class="zt" x="${x}" y="${y}">${t}</text><text class="zs" x="${x}" y="${y+28}">${u}</text>`;
+// aparato de n polos: pin 1 en x
+const dev=(i,x,y,n,h,t,sy)=>g(i,x+(n-1)*15,y,n*30+16,h,box(n*30+16,h,`<path class="b" d="${[...Array(n)].map((_,k)=>{const q=(k-(n-1)/2)*30;return sy=='id'?`M${q}${-h/2}V-10L${q-9} 12M${q} 14V${h/2}`:sy=='km'?`M${q}${-h/2}V-14L${q-10} 12M${q} 14V${h/2}M${q-5}-14A5 5 0 0 1 ${q+5}-14`:`M${q}${-h/2}V-14L${q-10} 10M${q} 14V${h/2}M${q-5}-19L${q+5}-9M${q+5}-19L${q-5}-9`}).join('')}" fill="none"/>`+(sy=='id'?`<ellipse cx="0" cy="20" rx="${n*15}" ry="6" fill="none" class="b"/>`:'')));
+const L=(i,x,y,t,a='start')=>lb(i,x,y,t,a,'bg');
+/* ===== potencia ===== */
+s+=ttl(0,-30,'Potencia','Marrón L1, negro o blanco L2, rojo L3, celeste neutro, verde tierra.');
+s+=g('lin',165,40,150,44,box(150,44,tx(0,6,'3×380 V + N',"middle",16,bold)));
+[['L1',120],['L2',150],['L3',180],['N',210]].forEach(([c,x],k)=>{s+=w(`M${x} 62V${280+20*k}`,c);s+=w(`M${x} ${280+20*k}H${[780,560,560,810][k]}`,c)});
+s+=dev('q1',120,170,4,90,'','q')+L('q1',240,166,'General 4×32 A');
+s+=w('M50 62V1190','PE',5)+tx(50,52,'PE','middle',16,bold);
+// F1
+[['L1',300,280],['L2',330,300],['L3',360,320],['N',390,340]].forEach(([c,x,y])=>s+=w(`M${x} ${y}V400`,c)+dot(x,y,c));
+s+=g('spd',345,440,136,80,box(136,80,'<path class="b" fill="none" d="M-45-40V-16M-15-40V-16M15-40V-16M45-40V-16"/>'+[-45,-15,15,45].map(q=>`<rect class="b" x="${q-8}" y="-16" width="16" height="30" fill="var(--room)"/><path class="b" fill="none" d="M${q-12} 20L${q+12}-22M${q} 14V28"/>`).join('')+'<path class="b" d="M-45 28H45M0 28V40"/>'));
+s+=w('M345 480V520H50','PE',5)+dot(50,520,'PE')+L('spd',255,548,'Sobretensión 3P+N');
+// ID1 y rama variador
+[['L1',500,280],['L2',530,300],['L3',560,320],['N',590,340]].forEach(([c,x,y])=>s+=w(`M${x} ${y}V400`,c)+(x==500||x==590?dot(x,y,c):''));
+s+=dev('id1',500,440,4,90,'','id')+L('id1',626,436,'Tipo B')+tx(626,458,'4×40 A','start',16)+tx(626,480,'300 mA','start',16);
+[['L1',500],['L2',530],['L3',560]].forEach(([c,x])=>s+=w(`M${x} 485V800`,c));
+s+=dev('q2',500,590,3,84,'','q')+L('q2',470,594,'Térmica 3×25 A','end');
+s+=dev('km1',500,705,3,84,'','km')+L('km1',470,709,'Contactor 18 A','end');
+s+=g('var',530,865,220,130,`<rect x="-110" y="-65" width="220" height="130" rx="6" fill="#3a4046" class="b"/>`+['R','S','T'].map((t,k)=>tx(-30+30*k,-44,t,'middle',16,bold+' style="fill:#fff"')).join('')+['U','V','W'].map((t,k)=>tx(-30+30*k,56,t,'middle',16,bold+' style="fill:#fff"')).join('')+tx(0,6,'KD100','middle',20,bold+' style="fill:#7cc0ff"'))+L('var',400,869,'Variador','end');
+s+=w('M420 910H50','PE',5)+dot(50,910,'PE');
+s+=[500,530,560].map(x=>w(`M${x} 930V1045`,'L2')).join('');
+s+=g('cm',530,985,110,44,`<ellipse rx="54" ry="16" fill="none" stroke="var(--mut)" stroke-width="3" stroke-dasharray="7 5"/>`)+L('cm',600,990,'Blindado 4×2,5 mm²');
+s+=g('mot',530,1090,110,110,`<circle r="54" fill="var(--bg)" class="b"/>`+tx(0,-2,'M','middle',26,bold)+tx(0,24,'3~','middle',18))+L('mot',600,1096,'Bomba 5,5 HP');
+s+=w('M476 1090H50','PE',5)+dot(50,1090,'PE');
+s+=g('jab',50,1214,60,46,'<path class="b" d="M-24-12H24M-15 0H15M-7 12H7" stroke-width="4"/>')+L('jab',88,1222,'Jabalina').replace(' Jab','Jab')+L('pe',62,760,'Tierra 10 mm²');
+// 220 V
+[['L1',780,280],['N',810,340]].forEach(([c,x,y])=>s+=w(`M${x} ${y}V400`,c));
+s+=dot(590,340,'N');
+s+=dev('id2',780,440,2,90,'','id')+L('id2',840,436,'2×25 A')+tx(840,458,'30 mA','start',16);
+s+=w('M780 485V520H720V560M780 520H880V560','L1')+w('M810 485V540H750V560M810 540H910V560','N')+dot(780,520,'L1')+dot(810,540,'N');
+s+=dev('q3',720,602,2,84,'','q')+dev('q4',880,602,2,84,'','q')+L('q3',735,672,'2×6 A','middle').replace('x="735"','x="700"')+L('q4',895,672,'2×6 A','middle');
+s+=tx(735,712,'Programador','middle',16)+tx(735,732,'y termostato','middle',16)+tx(895,712,'Mando, luces','middle',16)+tx(895,732,'y ventilador','middle',16);
+/* ===== mando 220 ===== */
+const X=1080,Y=0;
+s+=ttl(X,-30,'Mando en 220 V','Lo que va del tablero a la puerta y al programador.');
+s+=w('M1120 60V400','L1')+w('M1640 60V400','N')+tx(1120,48,'L (Q4)','middle',16,bold)+tx(1640,48,'N (Q4)','middle',16,bold);
+const coil=t=>box(70,44,tx(0,6,t,'middle',16,bold)),lamp=f=>`<circle r="22" fill="${f}" class="b"/><path class="b" d="M-15-15L15 15M15-15L-15 15"/>`;
+const no=(m='')=>`<path class="b" fill="none" d="M-34 0H-14L14-14M14 0H34"/>${m}`,nc=(m='')=>`<path class="b" fill="none" d="M-34 0H-14L18-12M14-16V0H34"/>${m}`;
+const rung=(y,a='L1',b='N',x1=1120,x2=1640,m=1380)=>w(`M${x1} ${y}H${m}`,a)+w(`M${m} ${y}H${x2}`,b);
+s+=rung(110,'L1','N',1120,1640,1480)+R(1246,95,68,30,'bg')+g('s0',1280,110,68,44,nc('<path class="b" d="M0-10V-26M-14-26H14" fill="none" stroke-width="4"/>'))+L('s0',1226,152,'Golpe de puño')+g('km1',1480,110,70,44,coil('KM1'))+L('km1',1480,152,'Bobina','middle');
+s+=rung(200,'L1','N',1120,1640,1480)+g('h1',1480,200,48,48,lamp('#fff'))+tx(1512,190,'Con tensión','start',16).replace('y="190"','y="188"');
+s+=rung(290,'L1','N',1120,1640,1480)+R(1246,275,68,30,'bg')+g('var',1280,290,68,44,no())+tx(1236,280,'TA','middle',15,bold)+tx(1324,280,'TC','middle',15,bold)+L('var',1200,328,'Relé de falla')+g('h1',1480,290,48,48,lamp('#e0242f'))+tx(1512,278,'Falla','start',16);
+s+=rung(380,'L1','N',1120,1640,1480)+g('ven',1480,380,56,48,'<circle r="24" fill="var(--bg)" class="b"/><path class="b" fill="var(--met)" d="M0 0C-4-22 14-20 0 0C22-4 20 14 0 0C4 22-14 20 0 0C-22 4-20-14 0 0"/>')+L('ven',1440,366,'Ventilador','end');
+s+=w('M1780 60V200','L1')+w('M2040 60V200','N')+tx(1780,48,'L (Q3)','middle',16,bold)+tx(2040,48,'N (Q3)','middle',16,bold);
+s+=rung(110,'L1','N',1780,2040,1910)+g('pro',1910,110,130,44,box(130,44,tx(0,6,'Programador','middle',16,bold)));
+s+=rung(200,'L1','N',1780,2040,1910)+g('ter',1910,200,130,44,box(130,44,tx(0,6,'1 Termost. 2','middle',16,bold)));
+/* ===== mando del variador ===== */
+s+=ttl(X,560,'Mando del variador','24 V que da el variador. No mezclar con 220 V.');
+s+=R(1800,620,240,600,'bg','class="b" rx="6"')+g('var',1920,700,200,60,'<rect x="-100" y="-30" width="200" height="60" rx="5" fill="#3a4046" class="b"/>'+tx(0,7,'Variador','middle',20,bold+' style="fill:#7cc0ff"'));
+const T=[['DI1',780,'marcha'],['DI2',900,'rearme'],['DI3',980,'falla'],['GND',1050,'común'],['+24V',1120,''],['AI1',1180,'presión']];
+T.forEach(([t,y,u])=>s+=`<circle cx="1800" cy="${y}" r="7" fill="var(--met)" class="b"/>`+tx(1818,y+6,t,'start',18,bold)+tx(1880,y+6,u,'start',16));
+s+=w('M1120 720V1050H1800','S')+w('M1120 780H1800','S')+w('M1120 720H1700V780','S')+dot(1120,780,'S')+dot(1700,780,'S');
+s+=R(1206,705,68,30,'bg')+g('s1',1240,720,68,44,no('<path class="b" d="M0-7V-24M-10-24H10" fill="none"/>'))+tx(1290,708,'Manual','start',16);
+s+=R(1206,765,68,30,'bg')+g('s1',1240,780,68,44,no('<path class="b" d="M0-7V-22" fill="none"/>'))+tx(1290,768,'Automático','start',16)+L('s1',1150,826,'Selectora');
+s+=R(1486,765,68,30,'bg')+g('k1',1520,780,68,44,no())+L('k1',1486,826,'Relé del programador');
+s+=w('M1120 900H1800','S')+dot(1120,900,'S')+R(1346,885,68,30,'bg')+g('s2',1380,900,68,44,no('<path class="b" d="M0-7V-24M-12-24H12" fill="none"/>'))+L('s2',1424,886,'Rearme');
+s+=w('M1120 980H1800','S')+dot(1120,980,'S');
+[['pmin',1260,'Mínima',''],['pmax',1520,'Máxima','']].forEach(([i,x,t])=>s+=R(x-34,965,68,30,'bg')+g(i,x,980,68,44,nc('<path class="b" d="M0-10V-22M-8-22A8 8 0 0 1 8-22Z" fill="var(--bg)"/>'))+L(i,x+44,968,t));
+s+=w('M1420 1120H1800','S')+w('M1420 1180H1800','S')+g('sen',1370,1150,110,96,box(110,96,tx(0,-4,'0–10 bar','middle',16,bold)+tx(0,18,'4–20 mA','middle',16)+tx(44,-24,'+','middle',20,bold)+tx(44,38,'−','middle',20,bold)))+L('sen',1300,1156,'Sensor','end');
+s+=g('cs',1600,1150,60,100,'<ellipse rx="16" ry="46" fill="none" stroke="var(--mut)" stroke-width="3" stroke-dasharray="7 5"/>')+L('cs',1626,1156,'Blindado');
+/* ===== programador ===== */
+s+=ttl(0,1340,'Programador','24 V alterna. Va afuera del tablero.');
+s+=g('pro',120,1700,200,600,box(200,600,'<rect x="-70" y="-270" width="140" height="70" rx="5" fill="#0f5c3a"/>'+tx(0,-228,'Pro-HC','middle',20,bold+' style="fill:#fff"')));
+[['P/MV',1520],['C',1580],['SEN1',1680],['SEN1',1740],['SEN2',1820],['SEN2',1880],['1 a 8',1940],['C',1980]].forEach(([t,y])=>s+=`<circle cx="220" cy="${y}" r="7" fill="var(--met)" class="b"/>`+tx(204,y+6,t,'end',18,bold));
+s+=w('M220 1520H480V1580H220','S')+g('k1',480,1550,70,44,coil('K1'))+L('k1',528,1556,'Relé de marcha');
+s+=w('M220 1680H680V1740H220','S')+R(316,1665,68,30,'bg')+g('llu',350,1680,68,44,nc())+L('llu',306,1656,'Lluvia')+R(516,1665,68,30,'bg')+g('ter',550,1680,68,44,no())+tx(508,1670,'7','middle',15,bold)+tx(592,1670,'8','middle',15,bold)+L('ter',480,1722,'Termostato');
+s+=w('M220 1820H480V1880H220','S')+R(316,1805,68,30,'bg')+g('vto',350,1820,68,44,nc())+L('vto',306,1858,'Viento');
+s+=w('M220 1940H420M220 1980H420','S')+g('ev',470,1960,100,64,box(100,64,'<path class="b" fill="var(--met)" d="M-26-16L26 16V-16L-26 16Z"/>'))+L('ev',532,1966,'Electroválvulas');
+/* ===== por dentro ===== */
+s+=ttl(830,1340,'Por dentro','600 × 600 × 225 mm.');
+s+=g('gab',1130,1700,560,560,'<rect x="-280" y="-280" width="560" height="560" rx="8" fill="var(--room)" stroke="var(--ink)" stroke-width="7"/>');
+const riel=(x,y,l)=>R(x,y-7,l,14,'met'),canal=(x,y,a,b)=>g('varios',x+a/2,y+b/2,a,b,R(-a/2,-b/2,a,b,'bg','stroke="var(--mut)" stroke-width="2" stroke-dasharray="5 4"'));
+s+=canal(864,1440,532,26)+canal(864,1586,532,26)+canal(864,1612,26,340)+canal(1110,1612,26,270)+canal(890,1740,220,26)+riel(890,1526,490)+riel(890,1676,215)+riel(890,1920,490);
+const mod=(i,x,y,a,b,t)=>g(i,x+a/2,y,a,b,box(a,b,tx(0,6,t,'middle',17,bold)));
+s+=mod('q1',896,1526,72,88,'Q1')+mod('spd',970,1526,72,88,'F1')+mod('id1',1044,1526,72,88,'ID1')+mod('q2',1118,1526,54,88,'Q2')+mod('id2',1190,1526,48,88,'ID2')+mod('q3',1240,1526,48,88,'Q3')+mod('q4',1290,1526,48,88,'Q4');
+s+=mod('km1',910,1676,60,88,'KM1')+mod('k1',990,1676,44,88,'K1');
+s+=g('var',1240,1762,100,184,'<rect x="-50" y="-92" width="100" height="184" rx="5" fill="#3a4046" class="b"/>'+tx(0,6,'VF1','middle',18,bold+' style="fill:#fff"'));
+s+=g('bor',1135,1920,470,44,[...Array(30)].map((_,k)=>`<rect x="${-232+k*15.5}" y="-20" width="14" height="40" fill="${k<12?'var(--pow)':k<24?'var(--sig)':'#2f9e44'}" stroke="var(--ink)"/>`).join(''))+tx(1135,2006,'Bornes: naranja 380/220 V, violeta señal, verde tierra','middle',16);
+s+=g('ven',1376,1850,44,90,'<rect class="b" x="-14" y="-44" width="28" height="88" fill="var(--met)"/><path class="b" d="M-14-28H14M-14-12H14M-14 4H14M-14 20H14"/>').replace('1376 1850','1392 1800')+g('ven',868,1660,44,90,'<rect class="b" x="-14" y="-44" width="28" height="88" fill="var(--met)"/><path class="b" d="M-14-28H14M-14-12H14M-14 4H14M-14 20H14"/>');
+/* ===== puerta ===== */
+s+=ttl(1500,1340,'Puerta','Lo que usan los cancheros.');
+s+=g('gab',1780,1700,560,560,'<rect x="-280" y="-280" width="560" height="560" rx="8" fill="var(--met)" stroke="var(--ink)" stroke-width="7"/><circle cx="252" cy="0" r="10" fill="var(--ink)"/>');
+const dl=(x,y,t)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="18" font-weight="600" style="fill:#16191c" pointer-events="none">${t}</text>`;
+s+=g('h1',1640,1520,56,56,'<circle r="27" fill="#fff" class="b"/>')+dl(1640,1574,'Tensión')+g('h1',1780,1520,56,56,'<circle r="27" fill="#e0242f" class="b"/>')+dl(1780,1574,'Falla');
+s+=g('ter',1935,1520,120,54,'<rect x="-60" y="-27" width="120" height="54" rx="4" fill="#16191c" class="b"/>'+tx(0,9,'12,4 °C','middle',24,bold+' style="fill:#ff5a4f"'))+dl(1935,1574,'Helada');
+s+=g('s1',1640,1690,80,80,'<circle r="38" fill="#16191c" class="b"/><path d="M0-30V26" stroke="#fff" stroke-width="10" stroke-linecap="round"/>')+dl(1580,1650,'Man.').replace('1580','1576')+dl(1640,1640,'0')+dl(1704,1650,'Auto')+dl(1640,1758,'Riego');
+s+=g('s2',1790,1690,60,60,'<circle r="28" fill="#2a63c9" class="b"/>')+dl(1790,1758,'Rearme');
+s+=g('s0',1930,1690,110,110,'<circle r="54" fill="#f2c31a" class="b"/><circle r="36" fill="#d3121f" class="b"/>')+dl(1930,1770,'Emergencia');
+s+=dl(1780,1880,'RIEGO DE CANCHAS')+dl(1780,1908,'Peligro: 380 V. Solo abre el electricista.');
+}
+$('svg').innerHTML=s;
+
+/* ===== vista ===== */
+const svg=$('svg'),st=$('stage'),Z=[["Todo",[-20,-100,2120,2300]],["Potencia",[-20,-80,1020,1330]],["Mando 220 V",[1040,-80,1040,640]],["Mando del variador",[1040,540,1040,720]],["Programador",[-20,1290,800,880]],["Por dentro",[810,1290,640,760]],["Puerta",[1470,1290,620,760]]];
+let V=[0,0,1,1],raf=0,cur=null,zz=0;
+const fit=b=>{const a=st.clientWidth/Math.max(1,st.clientHeight);let[x,y,w,h]=b;if(w/h<a){const n=h*a;x-=(n-w)/2;w=n}else{const n=w/a;y-=(n-h)/2;h=n}return[x,y,w,h]};
+const set=v=>{V=v;svg.setAttribute('viewBox',v.map(n=>n.toFixed(1)).join(' '))};
+const go=b=>{cancelAnimationFrame(raf);const t=fit(b),f=V.slice(),q=performance.now();if(matchMedia('(prefers-reduced-motion:reduce)').matches||V[2]<2)return set(t);const step=n=>{let k=Math.min(1,(n-q)/420);k=1-(1-k)**3;set(f.map((a,i)=>a+(t[i]-a)*k));if(k<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)};
+const mark=n=>{zz=n;[...$('nav').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===n))};
+$('nav').innerHTML=Z.map((z,i)=>`<button data-z="${i}">${z[0]}</button>`).join('');
+$('nav').onclick=e=>{const b=e.target.closest('[data-z]');if(b){mark(+b.dataset.z);go(Z[zz][1])}};
+const zoom=(k,px=st.clientWidth/2,py=st.clientHeight/2)=>{cancelAnimationFrame(raf);const w=Math.min(5200,Math.max(160,V[2]*k));k=w/V[2];set([V[0]+px/st.clientWidth*V[2]*(1-k),V[1]+py/st.clientHeight*V[3]*(1-k),w,V[3]*k]);mark(-1)};
+$('zi').onclick=()=>zoom(.7);$('zo').onclick=()=>zoom(1.4);
+st.addEventListener('wheel',e=>{e.preventDefault();const r=st.getBoundingClientRect();zoom(Math.exp(Math.max(-60,Math.min(60,e.deltaY))*.004),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+const pt=new Map();let mv=0,dn=null;
+svg.addEventListener('pointerdown',e=>{pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size==1){mv=0;dn=e.target.closest('[data-i]')}else mv=99;svg.setPointerCapture(e.pointerId);$('tip').style.display='none'});
+svg.addEventListener('pointermove',e=>{const p=pt.get(e.pointerId);if(!p)return hover(e);const n=[e.clientX,e.clientY],r=st.getBoundingClientRect();
+ if(pt.size==2){const o=[...pt].find(a=>a[0]!==e.pointerId)[1],a=Math.hypot(p[0]-o[0],p[1]-o[1]),b=Math.hypot(n[0]-o[0],n[1]-o[1]);if(b>5)zoom(a/b,(n[0]+o[0])/2-r.left,(n[1]+o[1])/2-r.top)}
+ else{mv+=Math.hypot(n[0]-p[0],n[1]-p[1]);if(mv>6){cancelAnimationFrame(raf);const k=V[2]/r.width;set([V[0]-(n[0]-p[0])*k,V[1]-(n[1]-p[1])*k,V[2],V[3]])}}
+ pt.set(e.pointerId,n)});
+const up=e=>{if(!pt.delete(e.pointerId))return;if(e.type=='pointerup'&&mv<=6&&dn)pick(dn.dataset.i,false)};
+svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+let hv='';const hi=i=>{if(i===hv)return;hv=i;svg.querySelectorAll('.hv').forEach(n=>n.classList.remove('hv'));if(i)svg.querySelectorAll(`[data-i="${i}"]`).forEach(n=>n.classList.add('hv'))};
+function hover(e){const t=e.target.closest('[data-i]'),i=t?t.dataset.i:'',b=$('tip');hi(i);if(!i||e.pointerType=='touch'){b.style.display='none';return}
+ const r=st.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;b.textContent=D[i].nm+(D[i].e=='X'?'':' · '+can(D[i]));b.style.display='block';b.style.left=Math.max(4,Math.min(x+14,r.width-b.offsetWidth-4))+'px';b.style.top=(y+22+b.offsetHeight>r.height?y-b.offsetHeight-10:y+20)+'px'}
+svg.addEventListener('pointerleave',()=>{$('tip').style.display='none';hi('')});
+
+/* ===== panel ===== */
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ids=()=>Object.keys(D).filter(i=>D[i].e!='X'&&D[i].e!='N'),malo=d=>d.e!='X'&&(d.e=='N'||!d.p);
+let f1=false;const nf=new Intl.NumberFormat('es-AR',{maximumFractionDigits:0});
+const can=d=>{const q=f1?d.q1:d.q8;return nf.format(q)+' '+(d.u=='u'?(q==1?'unidad':'unidades'):d.u)};
+const list=()=>{cur=null;vr=false;paint();$('nx').textContent='Recorrer →';let z='',h='<p style="margin-top:12px">Tocá una pieza en el plano o en la lista. Con dos dedos o la rueda se acerca.</p>';
+ const T=ids().map(i=>D[i]).reduce((s,d)=>s+(f1?d.q1:d.q8)*d.p/(1+d.iva),0),m=ids().filter(i=>malo(D[i])),nd=ids().filter(i=>D[i].nuevo);
+ h+=`<p><b style="font-size:23px">$${nf.format(T)} + IVA</b><br>Tablero, cables y tierra. No incluye el variador ni la mano de obra.</p>`;
+ if(m.length)h+=`<h3 class="warn">Falta cotizar o revisar: ${m.length}</h3>`+m.map(i=>row(D[i])).join('');
+ if(nd.length)h+=`<h3 class="warn">Sin dibujar: ${nd.length}</h3>`+nd.map(i=>row(D[i])).join('');
+ for(const k of ['Potencia','Mando','Gabinete','Cables y tierra'])h+=`<h3>${k}</h3>`+I.filter(a=>a[1]==k).map(a=>row(D[a[0]])).join('');
+ $('out').innerHTML=h;$('panel').scrollTop=0};
+const rcard=r=>`<div class="rvc"><p><b class="rvt">${esc(r[1])}, prioridad ${esc(String(r[2]).toLowerCase())}</b></p><p><b>${esc(r[3])}</b></p><p>${esc(r[4])}</p><p><b>Qué hacer:</b> ${esc(r[5])}</p>${r[6]?`<p>Ahorro: $${nf.format(r[6])} sin IVA</p>`:''}${r[7]?`<p>Costo: ${typeof r[7]=='number'?'$'+nf.format(r[7])+' sin IVA':esc(r[7]).toLowerCase()}</p>`:''}`;
+let RV=[];
+let vr=false;const revi=()=>{cur=null;vr=true;paint();$('nx').textContent='Recorrer →';const s=k=>RV.reduce((t,r)=>t+(+r[k]||0),0);let h=`<h2>Revisión del proyecto</h2><p>${RV.length} puntos pendientes. En el plano llevan un ▲. Ahorro posible: <b>$${nf.format(s(6))}</b> sin IVA. Agregados con precio: <b>$${nf.format(s(7))}</b> sin IVA.</p>`;
+ for(const k of ['Alta','Media','Baja']){const q=RV.filter(r=>r[2]==k);if(q.length)h+=`<h3>Prioridad ${k.toLowerCase()}</h3>`+q.map(r=>rcard(r)+(D[r[9]]?`<p><button class="rvb" data-g="${r[9]}">Ver en el plano</button></p>`:'')+'</div>').join('')}
+ $('out').innerHTML=h;$('panel').scrollTop=0};
+const revisar=R=>{RV=R.filter(r=>r[0]!=null&&r[3]&&r[8]=='Pendiente');svg.querySelectorAll('.rv').forEach(n=>n.remove());
+ for(const i of new Set(RV.map(r=>r[9])))svg.querySelectorAll(`text[data-i="${i}"]`).forEach(n=>{const a=document.createElementNS('http://www.w3.org/2000/svg','tspan');a.setAttribute('class','rv');a.textContent=' ▲';n.append(a)})};
+const row=d=>`<button class="it${malo(d)?' m':''}" data-g="${d.id}"><b>${d.tag||'·'}</b><span>${esc(d.nm)}</span><i>${d.e=='X'?'ya está':esc(can(d))}</i></button>`;
+const paint=()=>{svg.querySelectorAll('.on').forEach(n=>n.classList.remove('on'));if(cur)svg.querySelectorAll(`[data-i="${cur}"]`).forEach(n=>n.classList.add('on'))};
+const HOME={var:[120,730,760,420],bor:[820,1700,620,320],pe:[-20,-60,1020,1300],gab:[810,1290,640,760],varios:[810,1290,640,760],ter:[1040,360,700,300],pro:[-20,1290,800,880],s0:[1040,-40,700,320],h1:[1040,-40,700,420],km1:[260,640,560,260],k1:[1040,560,760,420],cs:[1040,800,1040,440]};
+const box2=i=>{if(HOME[i])return HOME[i];const n=[...svg.querySelectorAll(`g[data-i="${i}"]`)].find(n=>n.getClientRects().length);if(!n)return Z[0][1];const m=n.transform.baseVal.numberOfItems?n.transform.baseVal.getItem(0).matrix:{e:0,f:0},b=n.getBBox(),w=Math.max(480,b.width*2.6),h=Math.max(320,b.height*2.6);return[m.e+b.x+b.width/2-w/2,m.f+b.y+b.height/2-h/2,w,h]};
+function pick(i,mover){const d=D[i];cur=i;vr=false;paint();if(mover){mark(-1);go(box2(i))}
+ const net=d.p/(1+d.iva);$('nx').textContent=!d.nuevo&&d.n<I.length?'Siguiente →':'Inicio';
+ $('out').innerHTML=`<h2>${d.tag?d.tag+'. ':''}${esc(d.nm)}</h2>`+(d.nuevo?'<p class="warn">Está en la planilla, pero todavía no tiene dibujo.</p>':d.e=='N'?'<p class="warn">Ya no está en la planilla.</p>':d.e=='X'?'<p>Ya existe. No se compra.</p>':'')+['q','c','nota'].map(k=>d[k]?`<p>${esc(d[k])}</p>`:'').join('')+(d.e=='X'?'':`<dl><dt>Cantidad</dt><dd>${esc(can(d))}</dd><dt>Precio por ${d.u=='u'?'unidad':esc(d.u)}</dt><dd>${d.p?'$'+nf.format(net)+' + IVA':'A cotizar'}</dd><dt>Dato</dt><dd>${esc(d.e)}</dd>${d.pv?`<dt>Proveedor</dt><dd>${esc(d.pv)}</dd>`:''}</dl>`)+(d.l?`<p><a href="${esc(d.l)}" target="_blank" rel="noopener">${d.l.endsWith('tablero.html')?'Abrir el plano del tablero':'Ver dónde comprarlo'}</a></p>`:'')+RV.filter(r=>r[9]==i).map(r=>rcard(r)+'</div>').join('');$('panel').scrollTop=0}
+$('out').onclick=e=>{const b=e.target.closest('[data-g]');if(b)pick(b.dataset.g,true)};
+$('nx').onclick=()=>pick(I[cur?D[cur].n%I.length:0][0],true);$('pv').onclick=()=>pick(I[cur?(D[cur].n-2+I.length)%I.length:I.length-1][0],true);$('ls').onclick=list;$('rev').onclick=revi;
+addEventListener('keydown',e=>{if(e.key=='ArrowRight')$('nx').click();else if(e.key=='ArrowLeft')$('pv').click();else if(e.key=='Escape')list()});
+const fase=v=>{return;f1=v;svg.classList.toggle('fase1',v);$('f1').setAttribute('aria-pressed',v);$('f8').setAttribute('aria-pressed',!v);cur||vr?0:list()};
+$('aj').onclick=()=>{cur=null;paint();$('panel').scrollTop=0;$('out').innerHTML='<h2>Ajustes del variador</h2><p>Los carga el electricista antes de la primera marcha. Salen del manual del KD100: confirmarlos con el que venga en la caja.</p><dl>'+[['P0-02','1','marcha por bornes'],['P0-03','8','velocidad por PID'],['P0-10 y P0-12','50 Hz','tope'],['P0-17 y P0-18','10 s','arranque y parada suaves'],['P1-01 a P1-05','placa del motor','380 V, 9,6 A, 50 Hz'],['P4-00','1','DI1: marcha'],['P4-01','9','DI2: rearme'],['P4-02','33','DI3: falla externa, contacto cerrado'],['P4-13','2,00','4 mA equivale a 0 bar'],['P5-02','2','relé: falla'],['PA-01','49 %','4,9 bar en un sensor de 10 bar'],['PA-02','0','presión por AI1'],['PA-08','0','sin giro inverso'],['P8-18','1','no arranca sola al volver la tensión'],['P8-49 a P8-52','en la prueba','dormir y despertar']].map(a=>`<dt><b>${a[0]}</b><br>${a[2]}</dt><dd>${a[1]}</dd>`).join('')+'</dl><h3>Antes de dar tensión</h3><p>Confirmar que AI1 esté en modo corriente: el manual se contradice en este punto. Verificar el giro de la bomba, probar los dos diferenciales y simular las dos fallas de presión.</p>'};
+/* ===== planilla: manda sobre todos los datos ===== */
+const HOJA='1uLl9yoR39YkKMif39mM7M89FvivtJGQL1RkrDim3slM',GID='3101',VER='https://docs.google.com/spreadsheets/d/'+HOJA+'/edit#gid='+GID;
+// copia para cuando Google no responde (28/12/2026)
+const COPIA=[["1. Tablero armado",null,null,null,null,null,null,null,null,null,null,null,null,null,null],["Ítem","Cant.","Cant.","Unidad","Precio con IVA","IVA","Subtotal","Subtotal","Precio","Proveedor","Enlace","Nota de compra","Qué hace","Cómo se conecta","Código"],["Térmica general 4×32 A, curva C (Q1)",1,1,"u",68612,0.21,null,null,"Cotizado","Ubid (Schneider Easy9)","https://ubid.com.ar/p/27715-termica-tetrapolar-4x32a-schneider-easy9-curva-c-45-ka","4,5 kA. El electricista confirma que alcance para el cortocircuito del lugar.","Corta todo el tablero y protege la línea que llega.","Entran L1, L2, L3 y N de la acometida. Debe poder trabarse con candado para hacer mantenimiento.","q1"],["Protector de sobretensión 3P+N, tipo 2, 40 kA (F1)",1,1,"u",220000,0.21,null,null,"Estimado",null,null,"Pedirlo en conexión 3+1.","Desvía a tierra los picos de tensión de las tormentas. Cuida el variador y el programador.","Después de Q1, con cables de menos de 50 cm hasta la tierra.","spd"],["Diferencial 4×40 A, 300 mA, tipo B (ID1)",1,1,"u",1309025.49,0.21,null,null,"Cotizado","Electricidad MAVA (Schneider A9Z65440)","https://www.electricidadmava.com.ar/productos/disyuntor-4x40a-tipo-b-inmunizado-300ma-schneider-a9z65440/","Precio por transferencia. Queda 1 en stock. Es más de la mitad del tablero.","Corta si hay una fuga a tierra en la bomba o el variador.","El manual del variador pide tipo B: uno común puede no detectar la fuga de un variador trifásico. El N entra, pero no sale hacia el variador.","id1"],["Térmica del variador 3×25 A, curva C (Q2)",1,1,"u",37425,0.21,null,null,"Cotizado","MercadoLibre (Schneider Easy9)","https://www.mercadolibre.com.ar/llave-termica-tripolar-3x25a-schneider-easy9-45ka/up/MLAU195766121",null,"Protege los cables y la entrada del variador, que toma hasta 14,6 A.","Entre el diferencial y el contactor.","q2"],["Contactor 18 A, bobina 220 V (KM1)",1,1,"u",31223.14,0.21,null,null,"Cotizado","DER","https://der.ar/shop/sk118a10m-contactor-tripolar-18a-bobina-220v-1na-295207",null,"Le saca la tensión al variador cuando se aprieta el golpe de puño.","No se usa para arrancar y parar la bomba: de eso se encarga el variador.","km1"],["Diferencial 2×25 A, 30 mA (ID2)",1,1,"u",33436,0.21,null,null,"Cotizado","Paternal (Sica)","https://paternalsrl.com.ar/producto/disyuntor-diferencial-2x25a-30ma-sica/",null,"Protege a las personas en los circuitos de 220 V.","Toma L1 y N antes de ID1. Los dos diferenciales van en paralelo.","id2"],["Térmica 2×6 A: programador y termostato (Q3)",1,1,"u",6531,0.21,null,null,"Cotizado","OnLed (Interelec)",null,null,"Alimenta el programador y el termostato.","Sale de ID2.","q3"],["Térmica 2×6 A: mando, luces y ventilador (Q4)",1,1,"u",6531,0.21,null,null,"Cotizado","OnLed (Interelec)",null,null,"Alimenta el contactor, las luces y el ventilador.","Sale de ID2.","q4"],["Golpe de puño con traba (S0)",1,1,"u",10823.24,0.21,null,null,"Cotizado","Electricidad MAVA (Baw)","https://www.electricidadmava.com.ar/productos/parada-emergencia-golpe-puno-desbloqueo-giratorio-baw-22mm/","Con contacto normal cerrado.","Parada de emergencia: suelta el contactor y la bomba queda sin tensión.","En serie con la bobina de KM1. Va en la puerta. Se destraba girando y la bomba no arranca sola: hay que pasar la selectora por 0.","s0"],["Selectora Manual – 0 – Automático (S1)",1,1,"u",19511,0.21,null,null,"Cotizado","MercadoLibre (Chint)","https://www.mercadolibre.com.ar/llave-selectora-chint-3-posiciones-maneta-corta-2na-color-negro-modelo-np2-bd33/p/MLA39374124","3 posiciones, 2 contactos NA.","En Automático manda el programador. En Manual, la bomba arranca al girarla. En 0 no arranca.","Antes de pasar a Manual, abrir una electroválvula desde el programador.","s1"],["Pulsador de rearme (S2)",1,1,"u",8000,0.21,null,null,"Estimado",null,null,"Con 1 contacto NA.","Borra la falla después de resolverla.","Entrada DI2 del variador. Hasta que alguien lo aprieta, la bomba no arranca. Después, pasar la selectora por 0.","s2"],["Luces de 22 mm, 220 V: blanca y roja (H1 H2)",2,2,"u",6834.85,0.21,null,null,"Cotizado","Laccónime",null,null,"Blanca: hay tensión. Roja: el variador está en falla.","La roja la enciende el relé del variador, contacto TA–TC.","h1"],["Relé 24 V alterna, con zócalo (K1)",1,1,"u",47408,0.21,null,null,"Cotizado","Electrocity (Idec)","https://electrocity.com.ar/productos/rele-2-invry2su-24vca-ind15a-res3a-zocalo-sy2s05u-priel-din/","Bobina de 24 V alterna, no continua.","El programador lo activa cuando toca regar, y él le da la orden de marcha al variador.","Bobina a las salidas P/MV y C del programador, que dan hasta 0,28 A. Contacto entre la selectora y DI1.","k1"],["Gabinete estanco 600×600×225, IP65, con bandeja",1,1,"u",250384.38,0.21,null,null,"Cotizado","Mastrangelo Neored","https://www.mastrangeloneored.com.ar/products/gabinete-estanco-600x600x225mm-ip65-beige",null,"Aloja todo el tablero.","En la pared, a la altura de los ojos y lejos de la bomba, por las salpicaduras.","gab"],["Ventilador 120 mm y 2 rejillas con filtro (E1)",1,1,"kit",140983,0.21,null,null,"Cotizado","MercadoLibre y Mastrangelo","https://www.mastrangeloneored.com.ar/products/kit-de-ventilacion-de-salida-120mm-beige-p-tablero","Ventilador $14.499 y 2 rejillas de $63.242.","Saca el calor del variador, que en verano se pasaría de temperatura.","Entra aire abajo a un lado y sale arriba del otro. Limpiar los filtros.","ven"],["Borneras de 4 mm² para riel (X1)",30,30,"u",1254,0.21,null,null,"Cotizado","Pelba (Zoloda)","https://www.pelba.com.ar/bornera-de-paso-4mm-bpn-gris-zoloda-riel-dinpv00022371/p",null,"Acá se conecta todo lo que llega de afuera.","Numeradas. Separar las de 380/220 V de las de señal.","bor"],["Riel, cablecanal, cable interno, punteras y rótulos",1,1,"kit",90000,0.21,null,null,"Estimado",null,null,null,"Ordena y conecta el interior.","Potencia en 4 mm², mando en 1 mm². Un rótulo por aparato.","varios"],["2. Cables y tierra",null,null,null,null,null,null,null,null,null,null,null,null,null,null],["Ítem","Cant.","Cant.","Unidad","Precio con IVA","IVA","Subtotal","Subtotal","Precio","Proveedor","Enlace","Nota de compra","Qué hace","Cómo se conecta","Código"],["Cable blindado 4×2,5 mm² para el motor (W1)",6,6,"m",12159.67,0.21,null,null,"Cotizado","Ingeniería Boggio (Indeca)","https://www.ingenieriaboggio.com.ar/shop/128388-cable-blindado-tpr-4x-2-5mm2-c-pantalla-aluminio-malla-de-cobre-exterior-188351","6 m supuestos: medir.","Lleva la potencia del variador a la bomba sin meter ruido en los sensores.","La malla va a tierra en las dos puntas.","cm"],["Cable blindado 2×1 mm² para el sensor de presión (W2)",10,10,"m",4000,0.21,null,null,"Estimado",null,null,"10 m supuestos: medir.","Lleva la señal de presión al variador.","La malla va a tierra solo del lado del tablero. Separado del cable del motor.","cs"],["Cable de tierra 10 mm² (PE)",15,15,"m",6159,0.21,null,null,"Cotizado","Sodimac (Trefilcon)","https://www.sodimac.com.ar/sodimac-ar/category/cat20968/cables-electricos/","15 m supuestos: medir.","Une la jabalina, el gabinete, el variador y la bomba.","El manual del variador pide 10 mm² de cobre como mínimo.","pe"],["Jabalina con tomacable y caja de inspección",1,1,"u",40972.2,0.21,null,null,"Cotizado","Adma","https://admadistribuidora.com/productos/986-jabalina-normalizada-1-2-tomacable-caja-inspeccion/",null,"Es la puesta a tierra.","El electricista mide la resistencia y la une a la tierra del club si corresponde.","jab"]];
+const num=v=>typeof v=='number'?v:v==null||v===''?null:(v=parseFloat(String(v).replace(/[^\d,.-]/g,'').replace(/\./g,'').replace(',','.')),isNaN(v)?null:v);
+function aplicar(R){
+ // columnas: ítem, cant 8, cant F1, unidad, precio, IVA, subt 8, subt F1, dato, proveedor, enlace, nota, qué hace, cómo, código
+ for(const i in D)if(D[i].nuevo)delete D[i];else if(D[i].e!='X')Object.assign(D[i],{e:'N',q8:0,q1:0,p:0});
+ let z='',n=I.length,tubo=[];
+ for(const r of R){const a=String(r[0]??'').trim(),b=num(r[1]),c=num(r[2]);
+  if(/^\d+\.\s/.test(a)){z=a.replace(/^\d+\.\s*/,'');continue}
+  if(!z||!a||/^(ítem|subtotal)/i.test(a)||b==null&&c==null)continue;
+  let k=String(r[14]??'').trim();const o={nm:a.replace(/ \([A-Z]+\d*( [A-Z]+\d+)?\)$/,''),q8:b||0,q1:c||0,u:String(r[3]??'u'),p:num(r[4])||0,iva:num(r[5])||0,e:String(r[8]||'A cotizar'),pv:r[9],l:/^https:\/\//.test(r[10]||'')?r[10]:'',nota:r[11],q:r[12],c:r[13]};
+  if(o.iva>1)o.iva/=100;
+  if(k=='can'||k=='c50'){tubo.push([k,o]);continue}
+  if(!D[k]||D[k].e!='N'){n++;k='nuevo'+n;D[k]={id:k,n,z,nuevo:true}}
+  Object.assign(D[k],o)}
+ if(tubo.length){const m=o=>+(o.u.match(/([\d.]+)\s*m/)||[,1])[1],s=f=>tubo.reduce((t,[,o])=>t+f(o),0),o=(tubo.find(t=>t[0]=='can')||tubo[0])[1],q8=s(o=>o.q8*m(o)),q1=s(o=>o.q1*m(o));
+  Object.assign(D.can,o,{nm:'Caño de polietileno 2" K6',u:'m',q8,q1,p:q8?s(o=>o.q8*o.p)/q8:o.p/m(o),nota:tubo.map(([,o])=>`${o.q8} × ${o.u}`).join(' + ')+'. '+(o.nota||'')})}
+ for(const i in D){const x=malo(D[i]);svg.querySelectorAll(`[data-i="${i}"]`).forEach(e=>{if(e.tagName=='text')e.classList.toggle('bad',x);else if(e.classList.contains('s'))e.classList.toggle('miss',x)})}
+ cur&&D[cur]?pick(cur,false):vr?revi():list()}
+const est=(t,l)=>{const e=$('est');e.textContent=t+' ';const a=document.createElement('a');a.href=VER;a.target='_blank';a.rel='noopener';a.textContent=l;e.append(a)};
+let ult=0;
+function leer(){ult=Date.now();const s=document.createElement('script');let ok=false;const mal=()=>{if(!ok)est('No se pudo leer la planilla. Se ven los últimos datos guardados.','Abrir planilla')};
+ window.planilla=j=>{ok=true;try{if(j.status=='error')throw 0;aplicar(j.table.rows.map(r=>Array.from({length:15},(_,k)=>r.c[k]?.v??null)));est('Datos de la planilla, leídos a las '+new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false})+'.','Abrir planilla')}catch{ok=false;mal()}};
+ s.src=`https://docs.google.com/spreadsheets/d/${HOJA}/gviz/tq?tqx=out:json;responseHandler:planilla&headers=0&gid=${GID}&_=${ult}`;s.onerror=mal;s.onload=()=>s.remove();document.head.append(s);setTimeout(mal,12000)}
+// hoja Revisión: puntos pendientes, uno por fila
+const REV=[];
+function leerRev(){const s=document.createElement('script');window.revision=j=>{if(j.status!='error'){revisar(j.table.rows.map(r=>Array.from({length:10},(_,k)=>r.c[k]?.v??(k==7?r.c[k]?.f:null)??null)));if(cur)pick(cur,false);else if(vr)revi()}};
+ s.src=`https://docs.google.com/spreadsheets/d/${HOJA}/gviz/tq?tqx=out:json;responseHandler:revision&headers=0&gid=2028&range=A6:J60&_=${Date.now()}`;s.onload=()=>s.remove();document.head.append(s)}
+addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-ult>30000)leer()});
+new ResizeObserver(()=>{if(zz>=0)set(fit(Z[zz][1]));else set([V[0],V[1],V[2],V[2]*st.clientHeight/Math.max(1,st.clientWidth)])}).observe(st);
+mark(0);set(fit(Z[0][1]));aplicar(COPIA);revisar(REV);leer();
+}
+</script></body></html>
