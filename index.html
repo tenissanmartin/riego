@@ -492,7 +492,9 @@ svg.addEventListener('pointermove',e=>{const p=pt.get(e.pointerId);if(!p)return 
  if(pt.size==2){const o=[...pt].find(a=>a[0]!==e.pointerId)[1],a=Math.hypot(p[0]-o[0],p[1]-o[1]),b=Math.hypot(n[0]-o[0],n[1]-o[1]);if(b>5)zoom(a/b,(n[0]+o[0])/2-r.left,(n[1]+o[1])/2-r.top)}
  else{mv+=Math.hypot(n[0]-p[0],n[1]-p[1]);if(mv>6){cancelAnimationFrame(raf);base=null;const k=V[2]/r.width;set([V[0]-(n[0]-p[0])*k,V[1]-(n[1]-p[1])*k,V[2],V[3]])}}
  pt.set(e.pointerId,n)});
-const up=e=>{if(!pt.delete(e.pointerId))return;if(e.type=='pointerup'&&mv<=6&&dn){const i=idd(dn);if(i=='tab')ver('cer');else pick(i,false,dn.getAttribute('class').includes('p')&&dn.tagName=='g'&&!dn.classList.contains('s')?{left:e.clientX-20,top:e.clientY-20,width:40,height:40}:dn.getBoundingClientRect())}};
+// En el celular, el mismo toque dispara además un clic sobre lo que acaba de aparecer: se descarta.
+let tUp=-1e4;$('stage').addEventListener('click',e=>{if(performance.now()-tUp<400&&!svg.contains(e.target)&&e.detail){e.stopPropagation();e.preventDefault()}},true);
+const up=e=>{if(!pt.delete(e.pointerId))return;if(e.type=='pointerup'&&mv<=(e.pointerType=='mouse'?6:12)&&dn){tUp=performance.now();const i=idd(dn),en=dn.closest('#pta');if(i=='tab')ver('cer');else if(i=='gab'&&(tb=='cer'||en))ver(tb=='cer'?'abi':'cer');else pick(i,false,dn.getAttribute('class').includes('p')&&dn.tagName=='g'&&!dn.classList.contains('s')?{left:e.clientX-20,top:e.clientY-20,width:40,height:40}:dn.getBoundingClientRect())}};
 svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
 // fuera de la vista del tablero, todo el gabinete es una sola pieza
 const idd=t=>!tb&&t.closest('#gabi')?'tab':t.dataset.i;
@@ -507,7 +509,7 @@ const ids=()=>Object.keys(D).filter(i=>!D[i].sub&&D[i].e!='X'&&D[i].e!='N'),malo
 let f1=false;const nf=new Intl.NumberFormat('es-AR',{maximumFractionDigits:0});
 const can=d=>{const q=f1?d.q1:d.q8;return nf.format(q)+' '+(d.u=='u'?(q==1?'unidad':'unidades'):d.u)};
 const TZ=['Potencia','Mando','Gabinete','Cables y tierra'],subs=()=>Object.keys(D).filter(i=>D[i].sub);
-const listT=()=>{const t=subs().filter(i=>D[i].e!='N').reduce((s,i)=>s+D[i].q8*D[i].p/(1+D[i].iva),0);let h=`<p style="margin-top:12px">Tocá una pieza para verla en grande.</p><p><b style="font-size:23px">$${nf.format(t)} + IVA</b><br>Tablero, cables y tierra. No incluye el variador ni la mano de obra.</p>`;
+const listT=()=>{const t=subs().filter(i=>D[i].e!='N').reduce((s,i)=>s+D[i].q8*D[i].p/(1+D[i].iva),0);let h=`<p style="margin-top:12px">${tb=='cer'?'Tocá la puerta para abrir el tablero. ':''}Tocá una pieza para verla en grande.</p><p><b style="font-size:23px">$${nf.format(t)} + IVA</b><br>Tablero, cables y tierra. No incluye el variador ni la mano de obra.</p>`;
  for(const k of [...new Set([...TZ,...subs().map(i=>D[i].z)])])h+=`<h3>${esc(k)}</h3>`+subs().filter(i=>D[i].z==k).map(i=>row(D[i])).join('');
  h+='<h3>Se conectan al tablero</h3>'+Object.keys(COM).map(i=>row(D[i])).join('');$('out').innerHTML=h;$('panel').scrollTop=0};
 const list=()=>{if(tb){cur=null;vr=false;paint();$('nx').textContent='Seguir →';return listT()}cur=null;vr=false;paint();$('nx').textContent='Seguir →';let z='',h='<p style="margin-top:12px">Tocá una pieza en el plano o en la lista. Con dos dedos o la rueda se acerca.</p>';
@@ -617,5 +619,6 @@ function leerRev(){const s=document.createElement('script');window.revision=j=>{
 addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-ult>30000){leer();leerRev();leerT()}});
 new ResizeObserver(()=>{if(base)set(fit(base));else set([V[0],V[1],V[2],V[2]*st.clientHeight/Math.max(1,st.clientWidth)])}).observe(st);
 mark(0);set(fit(Z[0][1]));aplicarT(TABL);aplicar(COPIA);revisar(REV);leer();leerRev();leerT();if(location.hash=='#tablero')ver('cer');
+addEventListener('hashchange',()=>{if(location.hash=='#tablero'){cerrar();ver('cer')}});
 }
 </script></body></html>
