@@ -332,22 +332,25 @@ s+=`<g class="so">${lb('tap',1860,518,'Tapa 2"','middle')}</g>`;
 s+=lb('tri',1212,20,'Trifásica','start','bg')+lb('tab',1258,324,'Tablero','middle')+lb('pro',1555,256,'Programador WiFi','middle')+lb('ap',1715,170,'Access point','middle')+lb('llu',1738,-26,'Sensor de lluvia','middle','bg')+lb('vto',1912,-26,'Sensor de viento','middle','bg')+lb('ter1',1576,18,'Sonda de helada','start','bg')+lb('cab',1016,752,'Cable de potencia','end')+lb('cab',420,146,'Cables de señal')+lb('c24',1662,350,'Cable 24 V a válvulas')+lb('tfl',800,930,'Teflón, sellador, tornillos','middle');
 /* ===== mapa ===== */
 s+=R(0,1070,770,740,'grass')+'<text class="zt" x="24" y="1120">Caños a las canchas</text><text class="zs" x="24" y="1148">Sin escala. Un caño de 2" por cancha.</text>';
-const SC={1:[[1052,880],[1080,897],[1220,872],[1250,805],[1163,458],[962,478]],2:[[1052,880],[1015,922],[895,943],[850,922],[765,532],[962,478]],3:[[850,922],[808,965],[690,990],[655,972],[571,574],[765,532]],4:[[1165,240],[1335,200],[1355,220],[1425,570],[1400,622],[1268,645],[1222,612]],5:[[962,472],[1132,436],[1150,385],[1068,12],[925,35],[872,75]],6:[[962,472],[765,518],[660,90],[820,60],[872,75]],7:[[765,518],[553,568],[460,168],[660,92]],8:[[553,568],[553,610],[335,657],[264,232],[460,168]]};
-const mp=(p,d=0)=>[60+(p[0]-260)*.55,1200+p[1]*.55];
+// Contornos en metros, del plano general del club. Origen: el cruce entre 1, 2, 5 y 6. x hacia la 8, y hacia el fondo de 1, 2 y 3.
+const SC={1:[[0,0],[0,33],[-2.4,35.4],[-13,35.4],[-16.8,31.7],[-16.8,4],[-12.8,0]],2:[[0,0],[0,33],[2.4,35.4],[16,35.4],[18.4,33],[18.4,0]],3:[[18.4,0],[18.4,33],[20.8,35.4],[32.5,35.4],[35.4,32.8],[35.4,0]],4:[[-18.1,16],[-20.4,18.2],[-30.6,18.2],[-33.6,15.3],[-33.6,-12.8],[-31.1,-15],[-20.4,-15],[-18.1,-13.5]],5:[[0,0],[-12.8,0],[-16.8,-4],[-16.8,-32.9],[-13,-36.6],[-3.2,-36.6],[0,-33.2]],6:[[0,0],[0,-33.2],[3.2,-36.6],[18.4,-36.6],[18.4,0]],7:[[18.4,0],[18.4,-36.6],[35.4,-34.9],[35.4,0]],8:[[35.4,2],[35.4,-34.9],[53.3,-33.1],[53.3,2]]};
+const mp=p=>[453.1-6.53*p[0]+1.62*p[1],1459.8+1.62*p[0]+6.53*p[1]];
+// Corre cada lado d metros hacia adentro, sin cambiar los ángulos.
+const den=(P,d)=>{const n=P.length,S=Math.sign(P.reduce((a,p,i)=>{const q=P[(i+1)%n];return a+p[0]*q[1]-q[0]*p[1]},0)),L=P.map((p,i)=>{const q=P[(i+1)%n],x=q[0]-p[0],y=q[1]-p[1],h=Math.hypot(x,y);return[p[0]-S*y/h*d,p[1]+S*x/h*d,x/h,y/h]});return P.map((_,i)=>{const a=L[(i+n-1)%n],b=L[i],t=((b[0]-a[0])*b[3]-(b[1]-a[1])*b[2])/(a[2]*b[3]-a[3]*b[2]);return[a[0]+a[2]*t,a[1]+a[3]*t]})};
 const ds=(P,z='')=>'M'+P.map(p=>mp(p).map(v=>v.toFixed(1)).join(' ')).join('L')+z;
-const W={8:[[1056,908],[1052,928],[1020,950],[893,973],[850,953],[808,995],[690,1021],[630,996],[541,590],[549,575]],7:[[1056,908],[1048,914],[1016,933],[893,955],[850,935],[805,977],[690,1001],[644,981],[558,585],[560,568]],3:[[1056,908],[1040,902],[1010,918],[893,938],[852,920]],4:[[1056,908],[1078,920],[1232,890],[1272,812],[1218,640],[1232,618]],5:[[1056,908],[1058,880],[970,474]],6:[[1056,908],[1046,880],[956,478]],1:[[1056,908],[1085,893]],2:[[1056,908],[1024,914]]};
-for(const c in SC){const P=SC[c],q=P.reduce((a,p)=>[a[0]+p[0]/P.length,a[1]+p[1]/P.length],[0,0]),I2=P.map(p=>[p[0]+(q[0]-p[0])*.07,p[1]+(q[1]-p[1])*.07]),m=mp(q);
+const PB=[0,36.2],W={8:[PB,[1.2,37.7],[16.6,37.7],[18.4,35.8],[20.2,37.7],[33.4,37.7],[37,34.1],[37,.55]],7:[PB,[2.4,36.2],[16.2,36.2],[18.4,34],[20.6,36.2],[32.9,36.2],[35.3,33.8],[35.3,-1.45],[33.95,-1.45]],3:[PB,[2.6,34.9],[15.9,34.9],[18.3,32.5],[19.85,32.4]],4:[PB,[-2.2,37.2],[-13.4,37.2],[-17.6,32.8],[-17.6,17],[-19.5,15.4]],5:[PB,[-.72,33],[-.72,-1.45],[-1.45,-1.45]],6:[PB,[.72,33],[.72,-1.45],[1.45,-1.45]],1:[PB,[-3.6,33.95]],2:[PB,[3.6,33.95]]};
+for(const c in SC){const P=SC[c],q=P.reduce((a,p)=>[a[0]+p[0]/P.length,a[1]+p[1]/P.length],[0,0]),I2=den(P,1.45),m=mp(q);
  s+=`<g class="${c<7?'dim':''}"><path d="${ds(I2,'Z')}" fill="var(--clay)"/>`+pipe('can',ds(I2,'Z'),col[c],5)+`<text x="${m[0]}" y="${m[1]+14}" text-anchor="middle" font-size="42" font-weight="700" style="fill:#fff" pointer-events="none">${c}</text></g>`}
 for(const c of [5,6,3,4,1,2,8,7])s+=`<g class="${c<7?'dim':''}">`+pipe('can',ds(W[c]),'var(--ink)',9)+`<path d="${ds(W[c])}" fill="none" stroke="${col[c]}" stroke-width="5.5" pointer-events="none"/></g>`;
 s+=fl(ds(W[7]));
 const mk=(i,c,p,sym,r=0)=>{const m=mp(p);return `<g class="${c<7?'dim':''}">`+g(i,m[0],m[1],18,18,sym,r)+'</g>'};
 const dot='<circle r="8" fill="var(--bg)" class="b"/><path class="b" d="M-4 4V-3H4"/>',und='<rect x="-9" y="-6" width="18" height="12" rx="2" fill="var(--bg)" class="b"/><path class="b" d="M0-6V6"/>';
-[[7,W[7][5]],[7,W[7][7]],[8,W[8][5]],[8,W[8][7]],[3,W[3][2]],[4,W[4][2]],[4,W[4][3]],[5,W[5][1]],[6,W[6][1]],[1,[1070,902]],[2,[1034,912]]].forEach(([c,p])=>s+=mk('cj2',c,p,dot));
-[[7,[606,800]],[8,[577,755]],[4,[1245,726]]].forEach(([c,p])=>s+=mk('uni',c,p,und,c==4?70:78));
-[[7,[748,988]],[8,[750,1008]]].forEach(([c,p])=>{const m=mp(p);s+=g('cam',m[0],m[1],46,10,R(-23,-6,46,12,'met','class="b" rx="5"'),-12)});
-{const m=mp([1056,908]);s+=`<rect x="${m[0]-13}" y="${m[1]-13}" width="26" height="26" fill="var(--sel)" class="b"/><text class="lb" style="--halo:var(--grass);font-weight:700" x="${m[0]+22}" y="${m[1]+38}">Cuarto de bombas</text>`}
+[[7,W[7][5]],[7,W[7][6]],[8,W[8][5]],[8,W[8][6]],[3,W[3][3]],[4,W[4][2]],[4,W[4][3]],[5,W[5][1]],[6,W[6][1]],[1,W[1][1]],[2,W[2][1]]].forEach(([c,p])=>s+=mk('cj2',c,p,dot));
+[[7,[35.4,18]],[8,[37,14]],[4,[-17.6,25]]].forEach(([c,p])=>s+=mk('uni',c,p,und,76));
+[[7,[27,36.2]],[8,[27.3,37.7]]].forEach(([c,p])=>{const m=mp(p);s+=g('cam',m[0],m[1],46,10,R(-23,-6,46,12,'met','class="b" rx="5"'),-14)});
+{const m=mp(PB);s+=`<rect x="${m[0]-13}" y="${m[1]-13}" width="26" height="26" fill="var(--sel)" class="b"/><text class="lb" style="--halo:var(--grass);font-weight:700" x="${m[0]+22}" y="${m[1]+38}">Cuarto de bombas</text>`}
 s+=lb('cj2',84,1748,'Codo 2"','start','grass')+lb('cam',300,1792,'Camisa 110 mm en el camino','start','grass')+lb('uni',92,1640,'Unión 2"','start','grass')+lb('can',620,1680,'Caño 2"','start','grass');
-s+='<path d="M170 1744L262 1746M196 1636L236 1622M330 1776L332 1758" class="b" pointer-events="none"/>';
+s+='<path d="M182 1744L262 1746M196 1636L236 1622M330 1776L332 1758" class="b" pointer-events="none"/>';
 /* ===== cancha ===== */
 s+='<clipPath id="cl"><rect x="800" y="1070" width="1200" height="740"/></clipPath>'+R(800,1070,1200,740,'room')+'<text class="zt" x="824" y="1120">Una cancha completa</text><text class="zs" x="824" y="1148">La 7. Las otras 7 llevan lo mismo.</text>';
 s+='<g pointer-events="none">'+R(930,1230,962,442,'clay')+'<path fill="none" stroke="#fff" stroke-width="3" d="M1101.600 1308H1720.400V1594H1101.600ZM1101.600 1344H1720.400M1101.600 1558H1720.400M1244.600 1344V1558M1577.400 1344V1558M1244.600 1451H1577.400"/><path d="M1411 1290V1612" stroke="#16191c" stroke-width="5"/></g>';
